@@ -11,22 +11,22 @@ The platform currently includes a Python-based validation engine, FastAPI backen
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Project Objectives](#project-objectives)
-3. [Key Features](#key-features)
-4. [Technology Stack](#technology-stack)
-5. [System Architecture](#system-architecture)
-6. [Project Structure](#project-structure)
-7. [Validation Workflow](#validation-workflow)
-8. [API Documentation](#api-documentation)
-9. [Database Design](#database-design)
-10. [Frontend Dashboard](#frontend-dashboard)
-11. [Installation and Setup](#installation-and-setup)
-12. [Testing and Debugging](#testing-and-debugging)
-13. [Project Documentation](#project-documentation)
-14. [Development Roadmap](#development-roadmap)
-15. [Future Enhancements](#future-enhancements)
-16. [Author](#author)
+1. [Project Overview](#1-project-overview)
+2. [Project Objectives](#2-project-objectives)
+3. [Key Features](#3-key-features)
+4. [Technology Stack](#4-technology-stack)
+5. [System Architecture](#5-system-architecture)
+6. [Project Structure](#6-project-structure)
+7. [Validation Workflow](#7-validation-workflow)
+8. [API Documentation](#8-api-documentation)
+9. [Database Design](#9-database-design)
+10. [Frontend Dashboard](#10-frontend-dashboard)
+11. [Installation and Setup](#11-installation-and-setup)
+12. [Testing and Debugging](#12-testing-and-debugging)
+13. [Project Documentation](#13-project-documentation)
+14. [Development Roadmap](#14-development-roadmap)
+15. [Future Enhancements](#15-future-enhancements)
+16. [Author](#16-author)
 
 ---
 
@@ -175,25 +175,25 @@ Pipeline-Pilot follows a modular architecture consisting of a frontend, backend 
                |
                v
        FRONTEND DASHBOARD
-        HTML / CSS / JS
+         HTML / CSS / JS
                |
                v
-          FASTAPI
-          BACKEND
+            FASTAPI
+            BACKEND
                |
-       +-------+--------+
-       |                |
-       v                v
+        +------+--------+
+        |               |
+        v               v
  PROJECT VALIDATOR   HISTORY &
                      ANALYTICS
-       |                |
-       +-------+--------+
-               |
-               v
-         SQLITE DATABASE
-         SQLAlchemy ORM
-               |
-               v
+        |               |
+        +-------+-------+
+                |
+                v
+        SQLITE DATABASE
+        SQLAlchemy ORM
+                |
+                v
        VALIDATION REPORTS
 ```
 
@@ -387,19 +387,49 @@ Detailed database documentation is available in [Database Schema](docs/database-
 
 ## 10. Frontend Dashboard
 
-The Pipeline-Pilot frontend provides a simple interface for interacting with the backend services.
+The Pipeline-Pilot frontend provides a responsive interface for interacting with the backend services.
 
-**Dashboard capabilities:**
+### Dashboard Capabilities
 
-- Displays API connection status.
+- Displays backend API connection status.
 - Shows total validation count.
 - Displays successful and failed validation counts.
 - Shows overall validation success rate.
 - Provides project validation functionality.
 - Displays validation history.
-- Allows users to refresh validation history.
+- Allows users to refresh dashboard information.
 
-The frontend is built using HTML, CSS, and JavaScript and communicates with FastAPI through REST API requests.
+### Day 13 – UI/UX Enhancement and Responsive Design
+
+The frontend was improved to provide a cleaner, more consistent, and user-friendly dashboard experience.
+
+**UI/UX Improvements:**
+
+- Improved dashboard layout and visual consistency.
+- Applied a consistent navy and cyan color scheme.
+- Enhanced typography, spacing, cards, buttons, and navigation.
+- Improved API connection status visibility.
+- Enhanced validation result and history presentation.
+
+**Responsive Design Improvements:**
+
+- Added responsive layouts for desktop and laptop screens.
+- Adjusted dashboard layout for tablet screens.
+- Optimized navigation, cards, forms, and spacing for mobile screens.
+- Improved content alignment across different screen sizes.
+
+**Performance and Code Quality Improvements:**
+
+- Used reusable API request handling.
+- Used asynchronous JavaScript operations.
+- Used `Promise.all()` for parallel dashboard updates.
+- Improved loading indicators and error handling.
+- Used safe DOM manipulation with `textContent` and `replaceChildren()`.
+- Added reduced-motion accessibility support.
+
+**Technologies:** HTML, CSS, JavaScript, FastAPI.
+
+The frontend communicates with FastAPI through REST API requests while retaining the existing validation and history functionality.
 
 ---
 
@@ -557,6 +587,7 @@ The project is being developed in phases.
 5. SQLite database integration and CRUD operations.
 6. Frontend and backend integration.
 7. Testing and debugging.
+8. UI/UX enhancement, responsive design, and frontend optimization.
 
 ---
 
