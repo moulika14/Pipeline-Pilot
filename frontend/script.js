@@ -1,263 +1,749 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+/* =========================================================
+   PIPELINE-PILOT FRONTEND
+   Backend: http://127.0.0.1:8000
+========================================================= */
 
-const form = document.getElementById("validationForm");
-const button = document.getElementById("validateButton");
-const loading = document.getElementById("loading");
-const errorBox = document.getElementById("error");
-const resultBox = document.getElementById("result");
-const historyList = document.getElementById("historyList");
-const refreshButton = document.getElementById("refreshButton");
-const apiStatus = document.getElementById("apiStatus");
+const API_BASE = "http://127.0.0.1:8000";
+const PAGE_SIZE = 7;
 
-// API REQUEST HANDLER
+const CHECK_NAMES = [
+    "README.md",
+    "requirements.txt",
+    "Git repository",
+    "Tests directory",
+    "Main application",
+    "CI workflow"
+];
+
+let allReports = [];
+let filteredReports = [];
+let currentPage = 1;
+let currentReportId = null;
+let progressTimer = null;
+let progressValue = 0;
+let latestReport = null;
+
+/* ---------------- DOM HELPERS ---------------- */
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getReport(record) {
+    return record?.report || record?.validation || record || {};
+}
+
+function getRepository(report) {
+    return report?.project_path ||
+        report?.project_url ||
+        report?.repository_url ||
+        report?.repository ||
+        "Unknown repository";
+}
+
+function normalizeStatus(status) {
+    const value = String(status || "").toUpperCase();
+    return value === "PASS" || value === "SUCCESS" ? "PASS" : "FAIL";
+}
+
+function getChecks(report) {
+    const checks = report?.checks || {};
+
+    if (Array.isArray(checks)) {
+        return checks.map((item, index) => {
+            if (typeof item === "string") {
+                return { name: item, passed: true };
+            }
+
+            return {
+                name: item.name || item.check || CHECK_NAMES[index] || "Validation check",
+                passed: item.passed ?? item.success ?? (item.status === "PASS"),
+                detail: item.message || item.detail || ""
+            };
+        });
+    }
+
+    return Object.entries(checks).map(([name, value]) => {
+        if (typeof value === "object" && value !== null) {
+            const status = String(value.status || "").toUpperCase();
+
+            return {
+                name,
+                passed: value.passed ?? value.success ?? status === "PASS",
+                detail: value.message || value.detail || ""
+            };
+        }
+
+        return {
+            name,
+            passed: value === true || String(value).toUpperCase() === "PASS",
+            detail: ""
+        };
+    });
+}
+
+function getPassedCount(report) {
+    const checks = getChecks(report);
+    if (checks.length) return checks.filter(check => check.passed).length;
+
+    const score = String(report?.score || "0/6");
+    const match = score.match(/^(\d+)/);
+    return match ? Number(match[1]) : 0;
+}
+
+function getFailedCount(report) {
+    const checks = getChecks(report);
+    if (checks.length) return checks.filter(check => !check.passed).length;
+
+    const total = 6;
+    return Math.max(0, total - getPassedCount(report));
+}
+
+function getPercentage(report) {
+    if (Number.isFinite(Number(report?.percentage))) {
+        return Number(report.percentage);
+    }
+
+    const checks = getChecks(report);
+    if (checks.length) {
+        return Math.round((getPassedCount(report) / checks.length) * 100);
+    }
+
+    const score = String(report?.score || "0/6");
+    const match = score.match(/^(\d+)\s*\/\s*(\d+)/);
+
+    return match && Number(match[2])
+        ? Math.round((Number(match[1]) / Number(match[2])) * 100)
+        : 0;
+}
+
+function getScore(report) {
+    if (report?.score !== undefined) return String(report.score);
+
+    const checks = getChecks(report);
+    return `${getPassedCount(report)}/${checks.length || 6}`;
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function formatShortDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString([], {
+        month: "short",
+        day: "numeric"
+    });
+}
 
 async function apiRequest(endpoint, options = {}) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
         ...options,
         headers: {
-            "Content-Type": "application/json",
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
             ...options.headers
         }
     });
 
-    let data;
+    const text = await response.text();
+    let data = {};
 
     try {
-        data = await response.json();
+        data = text ? JSON.parse(text) : {};
     } catch {
-        throw new Error("Invalid response received from server.");
+        data = { detail: text };
     }
 
     if (!response.ok) {
         throw new Error(
-            data.detail || `Request failed with status ${response.status}`
+            data.detail || data.message || `Request failed (${response.status})`
         );
     }
 
     return data;
 }
 
-// API CONNECTION STATUS
+/* ---------------- TOAST NOTIFICATIONS ---------------- */
+
+function showToast(message, type = "info") {
+    const container = $("toast-container");
+    const toast = document.createElement("div");
+
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(12px)";
+        setTimeout(() => toast.remove(), 250);
+    }, 3200);
+}
+
+/* ---------------- PAGE NAVIGATION ---------------- */
+
+function navigateTo(pageName) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageName
+        );
+    });
+
+    const target = $(`page-${pageName}`);
+    if (!target) return;
+
+    target.classList.add("active");
+
+    const labels = {
+        dashboard: "Dashboard",
+        validate: "Validate Project",
+        history: "Validation History"
+    };
+
+    $("breadcrumb-current").textContent = labels[pageName] || pageName;
+
+    if (pageName === "dashboard") loadDashboard();
+    if (pageName === "history") loadHistory();
+}
+
+document.querySelectorAll(".nav-item").forEach(button => {
+    button.addEventListener("click", () => {
+        navigateTo(button.dataset.page);
+    });
+});
+
+document.querySelectorAll("[data-navigate]").forEach(button => {
+    button.addEventListener("click", () => {
+        navigateTo(button.dataset.navigate);
+    });
+});
+
+$("view-history-after-validation").addEventListener("click", () => {
+    navigateTo("history");
+});
+
+/* ---------------- API CONNECTION ---------------- */
 
 async function checkAPI() {
     try {
         await apiRequest("/health");
-
-        apiStatus.textContent = "API Connected";
-        apiStatus.classList.remove("api-offline");
-        apiStatus.classList.add("api-online");
-
+        $("insight-api").textContent = "Connected";
     } catch {
-        apiStatus.textContent = "API Disconnected";
-        apiStatus.classList.remove("api-online");
-        apiStatus.classList.add("api-offline");
+        $("insight-api").textContent = "Unavailable";
     }
 }
 
-// LOAD DASHBOARD ANALYTICS
+/* ---------------- DASHBOARD ---------------- */
+
+async function loadDashboard() {
+    await Promise.all([
+        loadSummary(),
+        loadHistoryData(),
+        checkAPI()
+    ]);
+
+    renderDashboardCharts();
+}
 
 async function loadSummary() {
     try {
-        const data = await apiRequest("/history/summary");
+        const summary = await apiRequest("/history/summary");
 
-        document.getElementById("total").textContent =
-            data.total_validations ?? 0;
+        const total = Number(
+            summary.total_validations ?? summary.total_reports ?? 0
+        );
 
-        document.getElementById("successful").textContent =
-            data.successful_validations ?? 0;
+        const successful = Number(
+            summary.successful ?? summary.successful_validations ?? 0
+        );
 
-        document.getElementById("failed").textContent =
-            data.failed_validations ?? 0;
+        const failed = Number(
+            summary.failed ?? summary.failed_validations ?? 0
+        );
 
-        document.getElementById("successRate").textContent =
-            `${data.success_rate ?? 0}%`;
+        const rate = Number(
+            summary.success_rate ??
+            (total ? (successful / total) * 100 : 0)
+        );
+
+        $("stat-total").textContent = total;
+        $("stat-success").textContent = successful;
+        $("stat-failed").textContent = failed;
+        $("stat-rate").textContent = `${Math.round(rate)}%`;
+
+        $("donut-total").textContent = total;
+        $("legend-success").textContent = successful;
+        $("legend-failed").textContent = failed;
+
+        $("insight-performance").textContent =
+            total ? `${Math.round(rate)}% success rate` : "No data yet";
+
+        $("insight-records").textContent =
+            `${total} report${total === 1 ? "" : "s"}`;
+
+        const successDegrees = total ? (successful / total) * 360 : 0;
+
+        $("donut-chart").style.background =
+            `conic-gradient(#16a36a 0deg ${successDegrees}deg, #e36a71 ${successDegrees}deg 360deg)`;
 
     } catch (error) {
-        console.error("Summary loading failed:", error);
+        console.error("Summary error:", error);
+        showToast("Could not load dashboard summary.", "error");
     }
 }
 
-// FORMAT HISTORY DATE
+async function loadHistoryData() {
+    try {
+        const data = await apiRequest("/history");
 
-function formatDate(timestamp) {
-    if (!timestamp) return "N/A";
+        allReports = Array.isArray(data.history)
+            ? data.history
+            : Array.isArray(data)
+                ? data
+                : [];
 
-    const date = new Date(timestamp);
+        renderDashboardCharts();
 
-    if (Number.isNaN(date.getTime())) {
-        return timestamp;
+    } catch (error) {
+        console.error("History data error:", error);
+        allReports = [];
     }
-
-    return date.toLocaleString();
 }
 
-// LOAD VALIDATION HISTORY
+function renderDashboardCharts() {
+    renderActivityChart();
+}
+
+function renderActivityChart() {
+    const chart = $("activity-chart");
+
+    const reports = [...allReports]
+        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+        .slice(-7);
+
+    if (!reports.length) {
+        chart.innerHTML = `<div class="chart-empty">No validation activity yet</div>`;
+        return;
+    }
+
+    const values = reports.map(record => {
+        const report = getReport(record);
+
+        return {
+            label: formatShortDate(record.timestamp),
+            percentage: Math.max(0, Math.min(100, getPercentage(report)))
+        };
+    });
+
+    chart.innerHTML = values.map(item => `
+        <div class="bar-column">
+            <div class="bar-track" title="${item.percentage}%">
+                <div class="bar-fill" style="height:${item.percentage}%"></div>
+            </div>
+            <span class="bar-label">${escapeHTML(item.label)}</span>
+        </div>
+    `).join("");
+}
+
+/* ---------------- VALIDATION PROGRESS ---------------- */
+
+function startProgress() {
+    progressValue = 0;
+
+    $("progress-area").classList.remove("hidden");
+    $("progress-title").textContent = "Preparing validation...";
+    $("progress-percent").textContent = "0%";
+    $("progress-fill").style.width = "0%";
+
+    document.querySelectorAll(".progress-steps span").forEach(step => {
+        step.classList.remove("done");
+    });
+
+    const steps = [
+        "Checking repository...",
+        "Inspecting project structure...",
+        "Checking CI workflow...",
+        "Generating validation report..."
+    ];
+
+    progressTimer = setInterval(() => {
+        if (progressValue < 90) {
+            progressValue += Math.floor(Math.random() * 7) + 2;
+            progressValue = Math.min(progressValue, 90);
+        }
+
+        $("progress-percent").textContent = `${progressValue}%`;
+        $("progress-fill").style.width = `${progressValue}%`;
+
+        const stepIndex = Math.min(
+            3,
+            Math.floor(progressValue / 25)
+        );
+
+        $("progress-title").textContent = steps[stepIndex];
+
+        document.querySelectorAll(".progress-steps span").forEach((step, index) => {
+            step.classList.toggle("done", index < stepIndex);
+        });
+
+    }, 450);
+}
+
+function finishProgress() {
+    clearInterval(progressTimer);
+
+    progressValue = 100;
+    $("progress-percent").textContent = "100%";
+    $("progress-fill").style.width = "100%";
+    $("progress-title").textContent = "Validation completed";
+
+    document.querySelectorAll(".progress-steps span").forEach(step => {
+        step.classList.add("done");
+    });
+}
+
+/* ---------------- VALIDATE PROJECT ---------------- */
+
+$("validation-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const projectPath = $("repository-input").value.trim();
+
+    if (!projectPath) {
+        showToast("Enter a repository URL or project path.", "error");
+        return;
+    }
+
+    const button = $("validate-btn");
+    button.disabled = true;
+    button.innerHTML = "Validating...";
+
+    $("result-section").classList.add("hidden");
+    startProgress();
+
+    try {
+        const githubUrlMatch = projectPath.match(
+            /https?:\/\/(?:www\.)?github\.com\/[^\s)\]]+/i
+        );
+
+        const payload = githubUrlMatch
+            ? { project_url: githubUrlMatch[0] }
+            : { project_path: projectPath };
+
+        const data = await apiRequest("/validate", {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+
+        finishProgress();
+
+        const report = data.validation || data.report || {};
+        const historyRecord = data.history_record || data.record || {};
+
+        latestReport = {
+            id: historyRecord.id || data.id || "",
+            timestamp: historyRecord.timestamp || new Date().toISOString(),
+            report
+        };
+
+        renderValidationResult(latestReport);
+
+        showToast("Project validation completed.", "success");
+
+        await loadSummary();
+        await loadHistoryData();
+
+    } catch (error) {
+        clearInterval(progressTimer);
+        $("progress-area").classList.add("hidden");
+
+        showToast(
+            error.message || "Validation failed. Check the backend.",
+            "error"
+        );
+
+        console.error("Validation error:", error);
+
+    } finally {
+        button.disabled = false;
+        button.innerHTML = "<span>Run validation</span><span>→</span>";
+    }
+});
+
+function renderValidationResult(record) {
+    const report = getReport(record);
+    const status = normalizeStatus(report.status);
+    const checks = getChecks(report);
+
+    const passed = getPassedCount(report);
+    const failed = getFailedCount(report);
+    const percentage = getPercentage(report);
+
+    $("result-section").classList.remove("hidden");
+
+    $("result-status").textContent = status;
+    $("result-status").className = `status-badge ${status.toLowerCase()}`;
+
+    $("result-score").textContent = getScore(report);
+    $("result-percentage").textContent = `${percentage}% completed`;
+    $("result-passed").textContent = passed;
+    $("result-failed").textContent = failed;
+
+    $("result-message").textContent =
+        report.message ||
+        (status === "PASS"
+            ? "All required project validation checks passed."
+            : "Some project validation checks did not pass.");
+
+    $("result-report-id").textContent = record.id || "Not available";
+
+    if (!checks.length) {
+        $("checks-list").innerHTML = `
+            <div class="table-message">No individual check details were returned by the API.</div>
+        `;
+    } else {
+        $("checks-list").innerHTML = checks.map(check => `
+            <div class="check-item">
+                <span class="check-indicator ${check.passed ? "pass" : "fail"}">
+                    ${check.passed ? "✓" : "×"}
+                </span>
+                <div>
+                    <strong>${escapeHTML(check.name)}</strong>
+                    <small>${escapeHTML(check.detail || (check.passed ? "Check passed" : "Check failed"))}</small>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    $("result-section").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+$("copy-report-id").addEventListener("click", async () => {
+    const id = $("result-report-id").textContent;
+
+    if (!id || id === "—" || id === "Not available") {
+        showToast("No report ID available to copy.", "error");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(id);
+        showToast("Report ID copied.", "success");
+    } catch {
+        showToast("Could not copy report ID.", "error");
+    }
+});
+
+/* ---------------- HISTORY PAGE ---------------- */
 
 async function loadHistory() {
-    historyList.textContent = "Loading validation history...";
+    $("history-table-body").innerHTML = `
+        <tr><td colspan="6" class="table-message">Loading validation records...</td></tr>
+    `;
 
     try {
         const data = await apiRequest("/history");
 
-        historyList.replaceChildren();
+        allReports = Array.isArray(data.history)
+            ? data.history
+            : Array.isArray(data)
+                ? data
+                : [];
 
-        if (!data.history || data.history.length === 0) {
-            historyList.textContent =
-                "No validation records found. Validate a project to get started.";
-            return;
-        }
-
-        data.history.forEach(item => {
-            const report = item.report || {};
-
-            const container = document.createElement("div");
-            container.className = "history-item";
-
-            const title = document.createElement("strong");
-            title.className = "history-project";
-            title.textContent =
-                report.project_path || "Unknown project";
-
-            const details = document.createElement("div");
-            details.className = "history-details";
-
-            details.textContent =
-                `Status: ${report.status || "Unknown"} | ` +
-                `Score: ${report.score ?? "N/A"} | ` +
-                `Date: ${formatDate(item.timestamp)}`;
-
-            container.append(title, details);
-            historyList.appendChild(container);
-        });
+        applyHistoryFilters();
 
     } catch (error) {
-        historyList.textContent =
-            `Unable to load validation history: ${error.message}`;
+        console.error("History loading error:", error);
+
+        $("history-table-body").innerHTML = `
+            <tr><td colspan="6" class="table-message">
+                Unable to load reports. Check whether the backend is running.
+            </td></tr>
+        `;
+
+        showToast("Could not load validation history.", "error");
     }
 }
 
-// REFRESH DASHBOARD
+function applyHistoryFilters() {
+    const search = $("history-search").value.trim().toLowerCase();
+    const status = $("status-filter").value;
+    const date = $("date-filter").value;
 
-async function refreshDashboard() {
-    refreshButton.disabled = true;
-    refreshButton.textContent = "Refreshing...";
+    filteredReports = allReports.filter(record => {
+        const report = getReport(record);
+        const repository = getRepository(report).toLowerCase();
+        const reportId = String(record.id || "").toLowerCase();
+        const reportStatus = normalizeStatus(report.status);
 
-    try {
-        await Promise.all([
-            loadSummary(),
-            loadHistory(),
-            checkAPI()
-        ]);
-    } finally {
-        refreshButton.disabled = false;
-        refreshButton.textContent = "↻ Refresh";
-    }
-}
+        const matchesSearch =
+            !search ||
+            repository.includes(search) ||
+            reportId.includes(search);
 
-// DISPLAY VALIDATION RESULTS
+        const matchesStatus =
+            status === "all" || reportStatus === status;
 
-function displayResults(report) {
-    const result = document.createElement("div");
-    result.className = "result";
+        const reportDate = record.timestamp
+            ? new Date(record.timestamp).toISOString().slice(0, 10)
+            : "";
 
-    const heading = document.createElement("h3");
-    heading.className = report.status || "WARNING";
-    heading.textContent = `Status: ${report.status || "Unknown"}`;
+        const matchesDate = !date || reportDate === date;
 
-    const score = document.createElement("p");
-    score.textContent =
-        `Validation Score: ${report.score ?? "N/A"} ` +
-        `(${report.percentage ?? 0}%)`;
-
-    const message = document.createElement("p");
-    message.textContent = report.message || "Validation completed.";
-
-    const list = document.createElement("ul");
-
-    Object.entries(report.checks || {}).forEach(([name, passed]) => {
-        const item = document.createElement("li");
-
-        item.textContent =
-            `${passed ? "✓" : "✗"} ${name}: ` +
-            `${passed ? "PASS" : "FAIL"}`;
-
-        item.className = passed ? "PASS" : "FAIL";
-
-        list.appendChild(item);
+        return matchesSearch && matchesStatus && matchesDate;
     });
 
-    result.append(heading, score, message, list);
-    resultBox.replaceChildren(result);
+    currentPage = 1;
+    renderHistoryTable();
 }
 
-// PROJECT VALIDATION
+function renderHistoryTable() {
+    const body = $("history-table-body");
+    const totalPages = Math.max(1, Math.ceil(filteredReports.length / PAGE_SIZE));
 
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+    currentPage = Math.min(currentPage, totalPages);
 
-    if (button.disabled) return;
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageReports = filteredReports.slice(start, start + PAGE_SIZE);
 
-    const projectPath =
-        document.getElementById("projectPath").value.trim();
+    if (!pageReports.length) {
+        body.innerHTML = `
+            <tr><td colspan="6" class="table-message">
+                No validation reports match your filters.
+            </td></tr>
+        `;
+    } else {
+        body.innerHTML = pageReports.map(record => {
+            const report = getReport(record);
+            const status = normalizeStatus(report.status);
+            const id = escapeHTML(record.id || "");
+            const repository = getRepository(report);
 
-    if (!projectPath) {
-        errorBox.textContent = "Please enter a valid project directory.";
-        errorBox.hidden = false;
-        return;
+            return `
+                <tr>
+                    <td class="repo-cell" title="${escapeHTML(repository)}">
+                        ${escapeHTML(repository)}
+                    </td>
+                    <td>${escapeHTML(formatDate(record.timestamp))}</td>
+                    <td><span class="table-status ${status.toLowerCase()}">${status}</span></td>
+                    <td>${escapeHTML(getScore(report))}</td>
+                    <td class="report-id-cell" title="${id}">${id || "—"}</td>
+                    <td>
+                        <div class="action-group">
+                            <button class="action-btn delete" data-action="delete" data-id="${id}">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
     }
 
-    button.disabled = true;
-    button.textContent = "Validating...";
-    loading.hidden = false;
-    errorBox.hidden = true;
-    resultBox.replaceChildren();
+    const shownStart = filteredReports.length ? start + 1 : 0;
+    const shownEnd = Math.min(start + PAGE_SIZE, filteredReports.length);
 
-    try {
-        const data = await apiRequest("/validate", {
-            method: "POST",
-            body: JSON.stringify({
-                project_path: projectPath
-            })
-        });
+    $("history-count").textContent =
+        `Showing ${shownStart}–${shownEnd} of ${filteredReports.length} reports`;
 
-        if (!data.validation) {
-            throw new Error("Validation report was not returned.");
-        }
+    $("page-indicator").textContent = `${currentPage} / ${totalPages}`;
+    $("prev-page").disabled = currentPage <= 1;
+    $("next-page").disabled = currentPage >= totalPages;
+}
 
-        displayResults(data.validation);
+$("history-search").addEventListener("input", applyHistoryFilters);
+$("status-filter").addEventListener("change", applyHistoryFilters);
+$("date-filter").addEventListener("change", applyHistoryFilters);
 
-        await Promise.all([
-            loadSummary(),
-            loadHistory()
-        ]);
+$("clear-filters").addEventListener("click", () => {
+    $("history-search").value = "";
+    $("status-filter").value = "all";
+    $("date-filter").value = "";
+    applyHistoryFilters();
+});
 
-    } catch (error) {
-        errorBox.textContent =
-            `Validation failed: ${error.message}`;
-
-        errorBox.hidden = false;
-
-    } finally {
-        loading.hidden = true;
-        button.disabled = false;
-        button.textContent = "Validate Project";
+$("prev-page").addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderHistoryTable();
     }
 });
 
-// REFRESH BUTTON
+$("next-page").addEventListener("click", () => {
+    const totalPages = Math.max(1, Math.ceil(filteredReports.length / PAGE_SIZE));
 
-refreshButton.addEventListener("click", refreshDashboard);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderHistoryTable();
+    }
+});
 
-// INITIAL DASHBOARD LOAD
+/* ---------------- DELETE ACTION ---------------- */
 
-async function initializeDashboard() {
-    await checkAPI();
+$("history-table-body").addEventListener("click", event => {
+    const button = event.target.closest('button[data-action="delete"]');
+    if (!button) return;
 
-    await Promise.all([
-        loadSummary(),
-        loadHistory()
-    ]);
+    const id = button.dataset.id;
+    if (id) deleteReport(id);
+});
+
+async function deleteReport(reportId) {
+    const confirmed = window.confirm(
+        "Are you sure you want to delete this validation report? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await apiRequest(`/history/${encodeURIComponent(reportId)}`, {
+            method: "DELETE"
+        });
+
+        showToast("Validation report deleted.", "success");
+
+        await loadHistory();
+        await loadSummary();
+        await loadHistoryData();
+
+    } catch (error) {
+        console.error("Delete error:", error);
+        showToast(error.message || "Could not delete report.", "error");
+    }
 }
 
-initializeDashboard();
+/* ---------------- INITIALIZATION ---------------- */
+
+document.addEventListener("DOMContentLoaded", () => {
+    navigateTo("dashboard");
+});

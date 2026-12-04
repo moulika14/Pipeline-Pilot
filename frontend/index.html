@@ -4,142 +4,334 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10233f">
-    <meta name="description" content="Pipeline-Pilot CI/CD Automation Platform">
-    <title>Pipeline-Pilot | Dashboard</title>
+    <meta name="theme-color" content="#0b1220">
+    <meta name="description" content="Pipeline-Pilot CI/CD and Deployment Automation Platform">
+    <title>Pipeline-Pilot | CI/CD Automation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <div class="app-shell">
 
-    <aside class="sidebar">
-        <div class="brand">
-            <h2>⚡ Pipeline-Pilot</h2>
-            <p class="subtitle">CI/CD Automation Platform</p>
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-mark">P</div>
+                <span class="brand-name">Pipeline<span>-Pilot</span></span>
+            </div>
+
+            <div class="nav-label">WORKSPACE</div>
+            <nav class="navigation">
+                <button class="nav-item active" data-page="dashboard" title="Dashboard">
+                    <span class="nav-icon">▦</span><span class="nav-text">Dashboard</span>
+                </button>
+                <button class="nav-item" data-page="validate" title="Validate Project">
+                    <span class="nav-icon">⌁</span><span class="nav-text">Validate Project</span>
+                </button>
+                <button class="nav-item" data-page="history" title="Validation History">
+                    <span class="nav-icon">◷</span><span class="nav-text">Validation History</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-status"><span class="status-dot"></span><span class="nav-text">API connection</span>
+                </div>
+                <div class="sidebar-version nav-text">Pipeline-Pilot <span>v0.5.0</span></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <span class="breadcrumb-root">Workspace</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <strong id="breadcrumb-current">Dashboard</strong>
+                </div>
+                <div class="topbar-right">
+                    <span class="environment-pill"><span class="status-dot"></span> LOCAL ENVIRONMENT</span>
+                    <div class="avatar">MR</div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD -->
+            <section class="page active" id="page-dashboard">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">OVERVIEW</p>
+                        <h1>Dashboard</h1>
+                        <p class="page-subtitle">Monitor your project validation performance.</p>
+                    </div>
+                    <button class="btn btn-primary" data-navigate="validate">＋ New validation</button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Total Validations</span><span class="stat-icon blue">▤</span></div>
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-caption">All recorded reports</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Successful</span><span class="stat-icon green">✓</span></div>
+                        <div class="stat-value" id="stat-success">0</div>
+                        <div class="stat-caption">Passed validations</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Failed</span><span class="stat-icon red">!</span></div>
+                        <div class="stat-value" id="stat-failed">0</div>
+                        <div class="stat-caption">Failed validations</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Success Rate</span><span class="stat-icon cyan">％</span></div>
+                        <div class="stat-value" id="stat-rate">0%</div>
+                        <div class="stat-caption">Overall pass percentage</div>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Validation Results</h2>
+                                <p>Successful vs failed reports</p>
+                            </div>
+                            <span class="panel-tag">ALL TIME</span>
+                        </div>
+                        <div class="donut-layout">
+                            <div class="donut" id="donut-chart">
+                                <div class="donut-center">
+                                    <strong id="donut-total">0</strong>
+                                    <span>Reports</span>
+                                </div>
+                            </div>
+                            <div class="chart-legend">
+                                <div><span class="legend-dot success-dot"></span><span>Successful</span><strong
+                                        id="legend-success">0</strong></div>
+                                <div><span class="legend-dot failed-dot"></span><span>Failed</span><strong
+                                        id="legend-failed">0</strong></div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="panel chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Validation Activity</h2>
+                                <p>Recent validation reports</p>
+                            </div>
+                            <span class="panel-tag">RECENT</span>
+                        </div>
+                        <div class="bar-chart" id="activity-chart">
+                            <div class="chart-empty">Loading activity...</div>
+                        </div>
+                    </article>
+                </div>
+
+                <article class="panel insights-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Quick Insights</h2>
+                            <p>A snapshot of your validation environment</p>
+                        </div>
+                        <span class="insight-symbol">✧</span>
+                    </div>
+                    <div class="insights-grid">
+                        <div class="insight-item">
+                            <span class="insight-label">Overall performance</span>
+                            <strong id="insight-performance">No data yet</strong>
+                            <span class="insight-description">Based on recorded validations</span>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">Validation records</span>
+                            <strong id="insight-records">0 reports</strong>
+                            <span class="insight-description">Stored in the project database</span>
+                        </div>
+                        <div class="insight-item">
+                            <span class="insight-label">Backend status</span>
+                            <strong id="insight-api">Checking...</strong>
+                            <span class="insight-description">FastAPI service availability</span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- VALIDATE PROJECT -->
+            <section class="page" id="page-validate">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">AUTOMATION</p>
+                        <h1>Validate Project</h1>
+                        <p class="page-subtitle">Check repository readiness for your CI/CD workflow.</p>
+                    </div>
+                </div>
+
+                <article class="panel validate-panel">
+                    <div class="section-icon">⌁</div>
+                    <h2>Repository validation</h2>
+                    <p class="panel-description">Enter a local project path or a public GitHub repository URL.</p>
+
+                    <form id="validation-form">
+                        <label for="repository-input">Repository URL or project path</label>
+                        <div class="input-action-row">
+                            <div class="input-wrap">
+                                <span class="input-prefix">↗</span>
+                                <input id="repository-input" type="text"
+                                    placeholder="https://github.com/username/repository" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary validate-btn" id="validate-btn">
+                                <span>Run validation</span><span>→</span>
+                            </button>
+                        </div>
+                        <p class="input-hint">Example: https://github.com/moulika14/Pipeline-Pilot</p>
+                    </form>
+
+                    <div class="progress-area hidden" id="progress-area">
+                        <div class="progress-heading"><strong id="progress-title">Preparing validation...</strong><span
+                                id="progress-percent">0%</span></div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-steps">
+                            <span id="progress-step-1">Repository</span>
+                            <span id="progress-step-2">Structure</span>
+                            <span id="progress-step-3">CI workflow</span>
+                            <span id="progress-step-4">Report</span>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="result-section hidden" id="result-section">
+                    <div class="result-heading">
+                        <div>
+                            <p class="eyebrow">VALIDATION OUTPUT</p>
+                            <h2>Validation Report</h2>
+                        </div>
+                        <span class="status-badge" id="result-status">PASS</span>
+                    </div>
+
+                    <div class="result-overview">
+                        <div class="score-card">
+                            <span class="result-label">Validation score</span>
+                            <strong id="result-score">6/6</strong>
+                            <span id="result-percentage">100% completed</span>
+                        </div>
+                        <div class="score-card">
+                            <span class="result-label">Passed checks</span>
+                            <strong class="text-success" id="result-passed">6</strong>
+                            <span>Successful checks</span>
+                        </div>
+                        <div class="score-card">
+                            <span class="result-label">Failed checks</span>
+                            <strong class="text-danger" id="result-failed">0</strong>
+                            <span>Unsuccessful checks</span>
+                        </div>
+                    </div>
+
+                    <article class="panel checks-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Validation checks</h2>
+                                <p>Repository readiness checklist</p>
+                            </div><span class="panel-tag">6 CHECKS</span>
+                        </div>
+                        <div class="checks-list" id="checks-list"></div>
+                    </article>
+
+                    <article class="panel report-message-panel">
+                        <h3>Validation summary</h3>
+                        <p id="result-message">Validation completed.</p>
+                        <div class="report-meta">
+                            <span>Report ID: <strong id="result-report-id">—</strong></span>
+                            <button class="text-button" id="copy-report-id">Copy ID</button>
+                        </div>
+                    </article>
+                    <button class="btn btn-secondary" id="view-history-after-validation">View validation history
+                        →</button>
+                </div>
+            </section>
+
+            <!-- HISTORY -->
+            <section class="page" id="page-history">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">RECORDS</p>
+                        <h1>Validation History</h1>
+                        <p class="page-subtitle">Search, review and manage your validation reports.</p>
+                    </div>
+                    <button class="btn btn-primary" data-navigate="validate">＋ New validation</button>
+                </div>
+
+                <article class="panel history-panel">
+                    <div class="history-toolbar">
+                        <div class="search-box"><span>⌕</span><input id="history-search" type="search"
+                                placeholder="Search repository or report ID..."></div>
+                        <select id="status-filter" aria-label="Filter by status">
+                            <option value="all">All statuses</option>
+                            <option value="PASS">Passed</option>
+                            <option value="FAIL">Failed</option>
+                        </select>
+                        <input type="date" id="date-filter" aria-label="Filter by date">
+                        <button class="btn btn-ghost" id="clear-filters">Clear filters</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>REPOSITORY</th>
+                                    <th>DATE & TIME</th>
+                                    <th>STATUS</th>
+                                    <th>SCORE</th>
+                                    <th>REPORT ID</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="6" class="table-message">Loading validation records...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-footer">
+                        <span id="history-count">Showing 0 reports</span>
+                        <div class="pagination" id="pagination">
+                            <button id="prev-page" disabled>←</button>
+                            <span id="page-indicator">1 / 1</span>
+                            <button id="next-page" disabled>→</button>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <footer class="app-footer">
+                <span>Pipeline-Pilot <span class="footer-separator">•</span> Cloud-Native CI/CD and Deployment
+                    Automation Platform</span>
+                <span>UNAI TECH Internship 2026</span>
+            </footer>
+        </main>
+    </div>
+
+    <!-- DETAIL DRAWER -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <aside class="detail-drawer" id="detail-drawer" aria-hidden="true">
+        <div class="drawer-header">
+            <div>
+                <p class="eyebrow">VALIDATION DETAILS</p>
+                <h2>Report overview</h2>
+            </div>
+            <button class="drawer-close" id="drawer-close" aria-label="Close details">×</button>
         </div>
-
-        <nav aria-label="Main navigation">
-            <a href="#dashboard">Dashboard</a>
-            <a href="#validator">Project Validator</a>
-            <a href="#history">Validation History</a>
-        </nav>
-
-        <div class="sidebar-footer">
-            UNAI TECH Internship 2026
+        <div class="drawer-content" id="drawer-content">
+            <div class="drawer-loading">Loading report...</div>
         </div>
     </aside>
 
-    <main class="main-content">
-
-        <header class="page-header">
-            <div>
-                <span class="eyebrow">DEVOPS AUTOMATION</span>
-                <h1>Pipeline Dashboard</h1>
-                <p>Monitor and validate your project readiness.</p>
-            </div>
-
-            <span id="apiStatus" class="status" role="status">
-                Checking API...
-            </span>
-        </header>
-
-        <section id="dashboard" class="dashboard-section">
-            <div class="section-title">
-                <h2>Overview</h2>
-                <p>Your project validation statistics.</p>
-            </div>
-
-            <div class="stats">
-
-                <div class="stat-card">
-                    <p>Total Validations</p>
-                    <h2 id="total">--</h2>
-                    <span class="stat-caption">All validation records</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Successful</p>
-                    <h2 id="successful">--</h2>
-                    <span class="stat-caption">Passed validations</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Failed</p>
-                    <h2 id="failed">--</h2>
-                    <span class="stat-caption">Failed validations</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Success Rate</p>
-                    <h2 id="successRate">--</h2>
-                    <span class="stat-caption">Overall success percentage</span>
-                </div>
-
-            </div>
-        </section>
-
-        <section id="validator" class="panel">
-
-            <div class="panel-heading">
-                <div>
-                    <span class="eyebrow">PROJECT ANALYSIS</span>
-                    <h2>Project Validation</h2>
-                    <p>Enter the absolute path of your project directory.</p>
-                </div>
-            </div>
-
-            <form id="validationForm">
-
-                <div class="input-group">
-                    <label for="projectPath">Project Directory Path</label>
-                    <input type="text" id="projectPath" placeholder="C:\Users\YourName\Desktop\Project"
-                        autocomplete="off" required>
-                </div>
-
-                <button type="submit" id="validateButton">
-                    Validate Project
-                </button>
-
-            </form>
-
-            <div id="loading" class="loading" role="status" aria-live="polite" hidden>
-                Validating your project. Please wait...
-            </div>
-
-            <div id="error" class="error" role="alert" hidden></div>
-
-            <div id="result" aria-live="polite"></div>
-
-        </section>
-
-        <section id="history" class="panel">
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">ACTIVITY LOG</span>
-                    <h2>Validation History</h2>
-                    <p>Records retrieved from the backend database.</p>
-                </div>
-
-                <button id="refreshButton" type="button">
-                    ↻ Refresh
-                </button>
-            </div>
-
-            <div id="historyList" aria-live="polite">
-                Loading history...
-            </div>
-
-        </section>
-
-        <footer class="page-footer">
-            Pipeline-Pilot | Cloud-Native CI/CD and Deployment Automation Platform
-        </footer>
-
-    </main>
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
     <script src="script.js"></script>
-
 </body>
 
-</html>
+</html>z
