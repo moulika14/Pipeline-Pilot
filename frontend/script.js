@@ -4,7 +4,7 @@
    Backend: http://127.0.0.1:8000
 ========================================================= */
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = "https://pipeline-pilot-api.onrender.com";
 const PAGE_SIZE = 7;
 
 const CHECK_NAMES = [
