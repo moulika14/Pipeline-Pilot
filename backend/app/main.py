@@ -6,6 +6,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from backend.app.database.connection import Base, engine
+from backend.app.database.models import ValidationRecord
+
 from backend.app.services.project_validator import (
     validate_project,
     validate_github_repository
@@ -51,7 +54,8 @@ class ValidationReportUpdate(BaseModel):
 
 @app.on_event("startup")
 def startup_event():
-    """Migrate existing validation history on startup."""
+    """Create database tables and migrate existing validation history."""
+    Base.metadata.create_all(bind=engine)
     migrate_json_history()
 
 
