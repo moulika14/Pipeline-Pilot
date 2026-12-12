@@ -1,149 +1,127 @@
-# Pipeline-Pilot
+# 🚀 Pipeline-Pilot
 ### Cloud-Native CI/CD and Deployment Automation Platform
 
-**An automated project readiness validation and CI/CD support platform built with Python, FastAPI, SQLite, and modern DevOps tools.**
+[![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite)](https://www.sqlite.org/)
+[![JavaScript](https://img.shields.io/badge/Frontend-JavaScript-yellow?logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![License](https://img.shields.io/badge/Status-Internship%20Project-informational)]()
 
-Pipeline-Pilot aims to simplify project validation and support a structured CI/CD workflow. It provides automated readiness checks, persistent validation history, REST API integration, and analytics to help developers assess whether a project is ready for pipeline execution.
+**Pipeline-Pilot** is a project readiness validation platform designed to help developers verify essential project requirements before CI/CD pipeline execution.
 
-The platform currently includes a Python-based validation engine, FastAPI backend, SQLite database integration, CRUD operations, validation analytics, and a web-based frontend dashboard.
+Built using Python, FastAPI, SQLite, and modern web technologies, it provides automated validation checks, REST API integration, persistent validation history, and analytics through a web-based dashboard.
 
----
-
-## Table of Contents
-
-1. [Project Overview](#1-project-overview)
-2. [Project Objectives](#2-project-objectives)
-3. [Key Features](#3-key-features)
-4. [Technology Stack](#4-technology-stack)
-5. [System Architecture](#5-system-architecture)
-6. [Project Structure](#6-project-structure)
-7. [Validation Workflow](#7-validation-workflow)
-8. [API Documentation](#8-api-documentation)
-9. [Database Design](#9-database-design)
-10. [Frontend Dashboard](#10-frontend-dashboard)
-11. [Installation and Setup](#11-installation-and-setup)
-12. [Testing and Debugging](#12-testing-and-debugging)
-13. [Project Documentation](#13-project-documentation)
-14. [Development Roadmap](#14-development-roadmap)
-15. [Future Enhancements](#15-future-enhancements)
-16. [Author](#16-author)
+**Project Domain:** AI & Automation | DevOps Automation
 
 ---
 
-## 1. Project Overview
+## 📌 Table of Contents
 
-Pipeline-Pilot is designed to automate essential project readiness checks before CI/CD pipeline execution.
+- [Overview](#-overview)
+- [Objectives](#-objectives)
+- [Features](#-key-features)
+- [Technology Stack](#-technology-stack)
+- [System Architecture](#-system-architecture)
+- [Validation Workflow](#-validation-workflow)
+- [Project Structure](#-project-structure)
+- [API Documentation](#-api-documentation)
+- [Database Design](#-database-design)
+- [Installation and Setup](#-installation-and-setup)
+- [Testing](#-testing)
+- [Deployment](#-deployment)
+- [Future Enhancements](#-future-enhancements)
+- [Author](#-author)
 
-Before a project enters a deployment workflow, it is important to verify that its basic structure and configuration are available. Pipeline-Pilot performs six automated checks and generates a structured validation report.
+## 🎯 Overview
 
-The platform also maintains validation records in an SQLite database, provides REST API endpoints for accessing and managing reports, and displays validation analytics through a frontend dashboard.
+Before a project enters a deployment workflow, its basic structure and configuration should be verified.
 
-**Project Domain:** AI & Automation / DevOps Automation
+Pipeline-Pilot automates this process through six repository readiness checks. It generates a validation report, calculates a completion score, and stores the results for future reference.
 
-**Project Status:** Core validation, database, API, analytics, and frontend integration implemented. Additional CI/CD and cloud deployment modules are planned.
+The platform includes:
 
----
+- Python-based validation engine
+- FastAPI REST backend
+- SQLite database integration
+- Validation history and CRUD operations
+- Validation analytics
+- Web-based frontend dashboard
 
-## 2. Project Objectives
+## 🎯 Objectives
 
-- Automate project readiness validation.
-- Verify essential project files and infrastructure.
+- Automate essential project readiness checks.
 - Identify missing project requirements.
-- Integrate automated testing into development workflows.
-- Support CI/CD using GitHub Actions.
-- Maintain persistent validation reports.
-- Provide REST APIs for validation and report management.
-- Display validation history and analytics.
-- Support future containerization and cloud deployment.
-- Enable future monitoring through Prometheus and Grafana.
+- Generate structured validation reports.
+- Maintain persistent validation history.
+- Provide REST APIs for report management.
+- Display validation statistics through a dashboard.
+- Establish a foundation for future CI/CD automation.
 
----
+## ✨ Key Features
 
-## 3. Key Features
+### 1. Automated Project Validation
 
-### 3.1 Automated Project Validator
+The validation engine performs six checks:
 
-The validation engine checks whether a project meets essential requirements before pipeline execution.
-
-**Six validation checks:**
-
-| Check | Description |
+| Validation Check | Description |
 |---|---|
-| README.md | Verifies project documentation |
+| README.md | Checks project documentation |
 | requirements.txt | Checks dependency file availability |
 | Git Repository | Verifies Git repository presence |
 | Tests Directory | Checks automated testing directory |
 | Main Application | Verifies the main application file |
 | CI Workflow | Checks GitHub Actions workflow availability |
 
-**Validation report includes:**
+Each validation generates a report containing the check results, validation score, completion percentage, and missing requirements.
 
-- PASS, WARNING, or FAIL status
-- Validation score
-- Completion percentage
-- Missing requirements
-- Project path
-- Status message
+**Scoring:** Passed checks ÷ Total checks × 100.
 
-A fully valid project achieves a score of **6/6 (100%)**.
+A project passing all six checks receives a score of 100%.
 
-### 3.2 Validation History Management
+### 2. Validation History Management
 
-The platform stores validation reports persistently using SQLite.
+Validation reports are stored in an SQLite database.
 
 Supported operations:
 
-- **Create:** Save new validation reports.
-- **Read:** Retrieve all reports or an individual report.
-- **Update:** Modify an existing report.
-- **Delete:** Remove a selected validation record.
+- Create validation records
+- Retrieve validation history
+- Retrieve individual reports
+- Update existing reports
+- Delete selected reports
 
-### 3.3 Validation Analytics
+### 3. Validation Analytics
 
-The analytics module provides an overview of project validation activity.
+The analytics service provides:
 
-Key capabilities:
+- Total validations
+- Successful validations
+- Failed validations
+- Overall success percentage
+- Latest validation information
 
-- Total validations performed.
-- Number of successful validations.
-- Number of failed validations.
-- Overall success percentage.
-- Latest validation report.
+### 4. FastAPI REST API
 
-**Analytics API:** `GET /history/summary`
-
-### 3.4 FastAPI REST API
-
-The backend exposes REST API endpoints for project validation, health monitoring, history retrieval, analytics, and database operations.
+The backend provides endpoints for project validation, health monitoring, report management, and analytics.
 
 Interactive API documentation is available through Swagger UI.
 
-### 3.5 Frontend Dashboard
+### 5. Frontend Dashboard
 
-The web-based frontend provides:
+The dashboard provides:
 
-- Pipeline dashboard.
-- Backend API connection status.
-- Validation statistics.
-- Project validator interface.
-- Validation history.
-- History refresh functionality.
+- Project validation interface
+- Backend connection status
+- Validation statistics
+- Validation history
+- Dashboard analytics
+- History refresh functionality
 
-The frontend communicates with the FastAPI backend to display validation information.
+### 6. Automated Testing
 
-### 3.6 Automated Testing
+Pytest is used to test the project validation functionality, including valid projects, missing files, and invalid project paths.
 
-Pytest is used to test the project validation functionality.
-
-The current test suite covers:
-
-- Valid project validation.
-- Missing project files.
-- Invalid project paths.
-
----
-
-## 4. Technology Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -151,64 +129,66 @@ The current test suite covers:
 | FastAPI | REST API framework |
 | SQLite | Persistent database |
 | SQLAlchemy | Object Relational Mapper |
-| HTML | Frontend structure |
-| CSS | Frontend styling |
+| HTML5 | Frontend structure |
+| CSS3 | Styling and responsive layout |
 | JavaScript | Frontend functionality and API communication |
 | Pytest | Automated testing |
 | Git | Version control |
 | GitHub | Source code hosting |
 | GitHub Actions | CI workflow |
-| Docker | Planned containerization |
-| Terraform | Planned infrastructure provisioning |
-| AWS EC2 | Planned cloud deployment |
-| Prometheus | Planned monitoring |
-| Grafana | Planned monitoring visualization |
 
----
+**Planned technologies:** Docker, Terraform, AWS EC2, Prometheus, and Grafana.
 
-## 5. System Architecture
+## 🏗️ System Architecture
 
-Pipeline-Pilot follows a modular architecture consisting of a frontend, backend API, validation services, and persistent database storage.
+Pipeline-Pilot follows a modular architecture consisting of a frontend, backend API, validation services, and database storage.
 
-```text
-             USER
-               |
-               v
-       FRONTEND DASHBOARD
-         HTML / CSS / JS
-               |
-               v
-            FASTAPI
-            BACKEND
-               |
-        +------+--------+
-        |               |
-        v               v
- PROJECT VALIDATOR   HISTORY &
-                     ANALYTICS
-        |               |
-        +-------+-------+
-                |
-                v
-        SQLITE DATABASE
-        SQLAlchemy ORM
-                |
-                v
-       VALIDATION REPORTS
+```mermaid
+flowchart TD
+    A[User] --> B[Frontend Dashboard]
+    B --> C[FastAPI Backend]
+    C --> D[Project Validator]
+    C --> E[Validation History Service]
+    C --> F[Analytics Service]
+    D --> G[SQLAlchemy ORM]
+    E --> G
+    F --> G
+    G --> H[(SQLite Database)]
+    C --> I[Validation Results]
+    I --> B
 ```
 
-**Architecture components:**
+### Architecture Components
 
-1. Frontend – Provides the user interface.
-2. FastAPI – Handles incoming API requests.
-3. Project Validator – Performs six readiness checks.
-4. History Service – Manages validation records.
-5. Analytics Service – Calculates validation statistics.
-6. SQLite Database – Stores validation reports persistently.
+- **Frontend:** Provides the user interface.
+- **FastAPI:** Handles API requests and responses.
+- **Project Validator:** Performs six readiness checks.
+- **History Service:** Manages validation records.
+- **Analytics Service:** Calculates validation statistics.
+- **SQLAlchemy:** Handles database interaction.
+- **SQLite:** Stores validation records persistently.
 
----
+## 🔄 Validation Workflow
 
-## 6. Project Structure
+1. User opens the Pipeline-Pilot dashboard.
+2. User enters a project path or repository URL.
+3. Frontend sends a request to the backend.
+4. FastAPI processes the validation request.
+5. The validation engine performs six readiness checks.
+6. A validation report and score are generated.
+7. The report is stored in the SQLite database.
+8. Dashboard history and analytics display the results.
+
+### Example Successful Validation
+
+| Metric | Result |
+|---|---|
+| Validation Status | PASS |
+| Checks Completed | 6/6 |
+| Completion Percentage | 100% |
+| Missing Requirements | None |
+
+## 📂 Project Structure
 
 ```text
 Pipeline-Pilot/
@@ -220,19 +200,15 @@ Pipeline-Pilot/
 ├── backend/
 │   └── app/
 │       ├── main.py
-│       │
 │       ├── database/
 │       │   ├── __init__.py
 │       │   ├── connection.py
 │       │   └── models.py
-│       │
 │       ├── services/
 │       │   ├── project_validator.py
 │       │   ├── validation_history.py
 │       │   └── validation_analytics.py
-│       │
 │       └── data/
-│           └── validation_history.json
 │
 ├── frontend/
 │   ├── index.html
@@ -240,23 +216,6 @@ Pipeline-Pilot/
 │   └── script.js
 │
 ├── docs/
-│   ├── architecture.md
-│   ├── database-schema.md
-│   ├── development-task-list.md
-│   ├── feature-breakdown.md
-│   ├── feature-prioritization.md
-│   ├── module-breakdown.md
-│   ├── project-modules.md
-│   ├── requirements.md
-│   └── day12_testing_report.md
-│
-├── docker/
-├── monitoring/
-│   ├── grafana/
-│   └── prometheus/
-│
-├── terraform/
-│
 ├── tests/
 │   └── test_pipeline.py
 │
@@ -266,101 +225,30 @@ Pipeline-Pilot/
 └── README.md
 ```
 
-*Note: The SQLite database file and local validation history data are excluded from version control.*
+*Note: The structure above is a project overview. Local database files and validation history data are excluded from version control.*
 
----
-
-## 7. Validation Workflow
-
-The project validation process follows these steps:
-
-1. User opens the Pipeline-Pilot dashboard.
-2. User navigates to the Project Validator.
-3. User enters the local project directory path.
-4. Frontend sends a request to the FastAPI backend.
-5. The validation engine performs six readiness checks.
-6. A validation result and score are generated.
-7. The report is stored in the SQLite database.
-8. Dashboard analytics and validation history display the results.
-
-**Example successful validation:**
-
-| Metric | Result |
-|---|---|
-| Validation Status | PASS |
-| Checks Completed | 6/6 |
-| Completion Percentage | 100% |
-| Missing Requirements | None |
-
----
-
-## 8. API Documentation
-
-The FastAPI backend provides the following endpoints.
+## 🔌 API Documentation
 
 | Endpoint | Method | Description |
 |---|---|---|
-| `/` | GET | Displays API service information |
-| `/health` | GET | Checks backend health |
-| `/validate` | POST | Validates a project and saves its report |
-| `/history` | GET | Retrieves all validation reports |
-| `/history/summary` | GET | Retrieves validation analytics |
-| `/history/{report_id}` | GET | Retrieves a specific validation report |
-| `/history/{report_id}` | PUT | Updates a validation report |
-| `/history/{report_id}` | DELETE | Deletes a validation report |
+| `/` | GET | API service information |
+| `/health` | GET | Backend health check |
+| `/validate` | POST | Validate a project |
+| `/history` | GET | Retrieve validation history |
+| `/history/summary` | GET | Retrieve validation analytics |
+| `/history/{report_id}` | GET | Retrieve an individual report |
+| `/history/{report_id}` | PUT | Update a report |
+| `/history/{report_id}` | DELETE | Delete a report |
 
-### Example: Project Validation
+### Swagger Documentation
 
-**Endpoint:** `POST /validate`
+Open the following URL to explore and test the API:
 
-Request body:
+[Pipeline-Pilot Swagger UI](https://pipeline-pilot-api.onrender.com/docs)
 
-```json
-{
-  "project_path": "C:\\path\\to\\project"
-}
-```
+## 🗄️ Database Design
 
-The API checks the project structure and stores the generated validation report.
-
-### Example: Health Check
-
-**Endpoint:** `GET /health`
-
-Example response:
-
-```json
-{
-  "status": "healthy",
-  "service": "PipelinePilot API"
-}
-```
-
-### Example: Validation Analytics
-
-**Endpoint:** `GET /history/summary`
-
-Returns:
-
-- Total validations.
-- Successful validations.
-- Failed validations.
-- Success rate.
-- Latest validation information.
-
-### API Testing
-
-FastAPI provides interactive Swagger documentation at:
-
-`http://127.0.0.1:8000/docs`
-
----
-
-## 9. Database Design
-
-Pipeline-Pilot uses SQLite for persistent storage of validation reports.
-
-**Database Configuration:**
+Pipeline-Pilot uses SQLite with SQLAlchemy for persistent validation record storage.
 
 | Property | Details |
 |---|---|
@@ -369,81 +257,23 @@ Pipeline-Pilot uses SQLite for persistent storage of validation reports.
 | Database File | `backend/app/data/pipeline_pilot.db` |
 | Table | `validation_records` |
 
-### Validation Records Table
+The validation records table stores:
 
-| Column | Data Type | Description |
-|---|---|---|
-| id | VARCHAR | Unique validation record ID (Primary Key) |
-| timestamp | VARCHAR | Validation date and time |
-| report | JSON | Complete validation report |
+- Unique report ID
+- Timestamp
+- Complete validation report
 
-The existing JSON validation history was migrated into SQLite. The original JSON file is preserved as a backup.
+The database supports CRUD operations through the backend API.
 
-The database supports Create, Read, Update, and Delete operations through the API.
-
-Detailed database documentation is available in [Database Schema](docs/database-schema.md).
-
----
-
-## 10. Frontend Dashboard
-
-The Pipeline-Pilot frontend provides a responsive interface for interacting with the backend services.
-
-### Dashboard Capabilities
-
-- Displays backend API connection status.
-- Shows total validation count.
-- Displays successful and failed validation counts.
-- Shows overall validation success rate.
-- Provides project validation functionality.
-- Displays validation history.
-- Allows users to refresh dashboard information.
-
-### Day 13 – UI/UX Enhancement and Responsive Design
-
-The frontend was improved to provide a cleaner, more consistent, and user-friendly dashboard experience.
-
-**UI/UX Improvements:**
-
-- Improved dashboard layout and visual consistency.
-- Applied a consistent navy and cyan color scheme.
-- Enhanced typography, spacing, cards, buttons, and navigation.
-- Improved API connection status visibility.
-- Enhanced validation result and history presentation.
-
-**Responsive Design Improvements:**
-
-- Added responsive layouts for desktop and laptop screens.
-- Adjusted dashboard layout for tablet screens.
-- Optimized navigation, cards, forms, and spacing for mobile screens.
-- Improved content alignment across different screen sizes.
-
-**Performance and Code Quality Improvements:**
-
-- Used reusable API request handling.
-- Used asynchronous JavaScript operations.
-- Used `Promise.all()` for parallel dashboard updates.
-- Improved loading indicators and error handling.
-- Used safe DOM manipulation with `textContent` and `replaceChildren()`.
-- Added reduced-motion accessibility support.
-
-**Technologies:** HTML, CSS, JavaScript, FastAPI.
-
-The frontend communicates with FastAPI through REST API requests while retaining the existing validation and history functionality.
-
----
-
-## 11. Installation and Setup
-
-Follow these steps to run Pipeline-Pilot locally on Windows.
+## 💻 Installation and Setup
 
 ### Prerequisites
 
-- Python installed.
-- Git installed.
-- Visual Studio Code.
-- A modern web browser.
-- VS Code Live Server extension for frontend execution.
+- Python 3.x
+- Git
+- Visual Studio Code
+- Modern web browser
+- VS Code Live Server extension
 
 ### Step 1: Clone the Repository
 
@@ -454,11 +284,11 @@ cd Pipeline-Pilot
 
 ### Step 2: Create a Virtual Environment
 
-```powershell
+```bash
 py -m venv venv
 ```
 
-### Step 3: Activate the Virtual Environment
+### Step 3: Activate the Environment
 
 ```powershell
 .\venv\Scripts\Activate.ps1
@@ -473,54 +303,36 @@ pip install -r requirements.txt
 ### Step 5: Start the Backend
 
 ```bash
-py -m uvicorn backend.app.main:app --reload
+py -m uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Backend URL:
 
 `http://127.0.0.1:8000`
 
-### Step 6: Access API Documentation
-
-Open:
+### Step 6: Open API Documentation
 
 `http://127.0.0.1:8000/docs`
 
 ### Step 7: Start the Frontend
 
-1. Open the project in Visual Studio Code.
+1. Open the project in VS Code.
 2. Navigate to the `frontend` folder.
 3. Right-click `index.html`.
 4. Select **Open with Live Server**.
+5. Keep the backend running while using the dashboard.
 
-The frontend will open in your browser.
+## 🧪 Testing
 
-**Important:** Keep the backend server running while using the frontend.
+Automated tests are executed using Pytest.
 
----
-
-## 12. Testing and Debugging
-
-Testing and debugging activities were carried out as part of Day 12 of the UNAI TECH Virtual Internship Program 2026.
-
-### Types of Testing
-
-- Unit Testing
-- Functional Testing
-- Integration Testing
-- System Testing
-- Regression Testing
-- Manual Testing
-
-### Automated Testing
-
-Run the test suite using:
+Run the test suite:
 
 ```bash
 py -m pytest -v
 ```
 
-### Latest Regression Test Results
+### Latest Verified Regression Test Results
 
 | Test Case | Result |
 |---|---|
@@ -528,95 +340,45 @@ py -m pytest -v
 | `test_missing_files` | PASSED |
 | `test_invalid_project_path` | PASSED |
 
-**Latest verified result: 3 passed in 0.19 seconds.**
+**Verified result: 3 passed in 0.19 seconds.**
 
-### Manual and Integration Testing
+Additional manual and integration testing covered backend health, validation requests, history retrieval, analytics, database operations, and frontend-backend communication.
 
-The following components were tested:
+## 🌐 Deployment
 
-- Backend health endpoint.
-- Valid and invalid project validation.
-- Validation history retrieval.
-- Validation analytics.
-- Database CRUD operations.
-- Invalid and deleted report handling.
-- Frontend and backend integration.
-- Frontend project validation.
-- Validation history refresh.
+Pipeline-Pilot is deployed using separate frontend and backend hosting services.
 
-### Testing Observations
+| Component | Platform | Link |
+|---|---|---|
+| Frontend | Vercel | [Live Application](https://pipeline-pilot-frontend-flame.vercel.app/) |
+| Backend | Render | [Backend API](https://pipeline-pilot-api.onrender.com/) |
+| API Documentation | FastAPI Swagger | [Explore API](https://pipeline-pilot-api.onrender.com/docs) |
+| Source Code | GitHub | [Repository](https://github.com/moulika14/Pipeline-Pilot) |
 
-The following observations were documented during testing:
+## 🚀 Future Enhancements
 
-1. One older historical record contains incomplete report information.
-2. One record was not classified as successful or failed in the analytics summary.
-3. The generic Swagger update payload replaced an existing report with placeholder data during testing.
+The following are planned improvements and are not part of the currently implemented feature set:
 
-These observations are documented for future improvement and have not been marked as fixed.
+- Advanced CI/CD pipeline automation
+- Docker-based application containerization
+- Automated cloud deployment
+- AWS EC2 integration
+- Infrastructure provisioning using Terraform
+- Application monitoring using Prometheus
+- Monitoring dashboards using Grafana
+- Deployment failure detection and recovery
+- Deployment status monitoring
 
-**Detailed Report:** [Day 12 Testing and Debugging Report](docs/day12_testing_report.md)
-
----
-
-## 13. Project Documentation
-
-Detailed project documentation is maintained in the `docs/` directory.
-
-| Document | Description |
-|---|---|
-| [Project Modules](docs/project-modules.md) | Overview of project modules |
-| [Architecture](docs/architecture.md) | System architecture |
-| [Requirements](docs/requirements.md) | Project requirements |
-| [Feature Breakdown](docs/feature-breakdown.md) | Feature-level details |
-| [Module Breakdown](docs/module-breakdown.md) | Module-level details |
-| [Feature Prioritization](docs/feature-prioritization.md) | Feature priorities |
-| [Development Task List](docs/development-task-list.md) | Development activities |
-| [Database Schema](docs/database-schema.md) | Database design |
-| [Day 12 Testing Report](docs/day12_testing_report.md) | Testing cases and results |
-
----
-
-## 14. Development Roadmap
-
-The project is being developed in phases.
-
-1. Project foundation and repository setup.
-2. Project validation and automated testing.
-3. Validation history and API integration.
-4. Validation analytics and summary.
-5. SQLite database integration and CRUD operations.
-6. Frontend and backend integration.
-7. Testing and debugging.
-8. UI/UX enhancement, responsive design, and frontend optimization.
-
----
-
-## 15. Future Enhancements
-
-The following capabilities represent planned development work and are not yet claimed as implemented.
-
-- Advanced CI/CD pipeline automation.
-- Docker-based application containerization.
-- Automated cloud deployment.
-- AWS EC2 integration.
-- Infrastructure provisioning using Terraform.
-- Application monitoring using Prometheus.
-- Monitoring dashboards using Grafana.
-- Deployment failure detection and recovery.
-- Deployment status monitoring.
-
----
-
-## 16. Author
+## 👩‍💻 Author
 
 **Moulika R**
 
 BE Computer Science and Engineering (AI & ML)
 
-GitHub: [github.com/moulika14](https://github.com/moulika14)
-
-Project Repository: [Pipeline-Pilot](https://github.com/moulika14/Pipeline-Pilot)
+- GitHub: [@moulika14](https://github.com/moulika14)
+- Project Repository: [Pipeline-Pilot](https://github.com/moulika14/Pipeline-Pilot)
 
 ---
 
-**Pipeline-Pilot – Making Project Readiness Validation Simpler and More Structured.**
+*Pipeline-Pilot — Making Project Readiness Validation Simpler and More Structured.*
+
